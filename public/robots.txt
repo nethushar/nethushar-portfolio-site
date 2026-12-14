@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nethushar.vercel.app/sitemap.xml
