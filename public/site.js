@@ -43,13 +43,22 @@ expandCareer?.addEventListener('click',()=>{
   setHistoryLabel();
 });
 roles.forEach(row=>row.addEventListener('toggle',setHistoryLabel));
-$('#award-button')?.addEventListener('click',()=>{
-  const awards=$('#awards');
-  awards.showModal();
-  awards.scrollTop=0;
+if(location.pathname==='/about/' && location.hash==='#recognition')location.replace('/recognition/#recognition');
+if(location.pathname==='/entrepreneurship/' && location.hash==='#adivantix-awards')location.replace('/recognition/#adivantix-awards');
+if(location.hash==='#earlier-ventures' && $('#earlier-ventures'))$('#earlier-ventures').open=true;
+const scrollTopLink=$('.scroll-top');
+function updateNav(){
+  $('.header').classList.toggle('raised',scrollY>12);
+  scrollTopLink.hidden=scrollY < Math.min(360,innerHeight * .55);
+}
+scrollTopLink.addEventListener('click',event=>{
+  event.preventDefault();
+  document.querySelector('header .logo').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  if(location.hash && !document.querySelector("#request-choices"))history.replaceState(history.state,'',location.pathname+location.search);
 });
-
-function updateNav(){ $('.header').classList.toggle('raised',scrollY>12) }
+addEventListener('resize',updateNav);
+addEventListener('pageshow',updateNav);
 addEventListener('scroll',updateNav,{passive:true});
 updateNav();
 addEventListener('pageshow',closeMenus);
@@ -137,6 +146,7 @@ async function copyText(text,status,label){
 
 const openCredentials=()=>{
   if(location.hash==='#selected-credentials'&&$('#selected-credentials'))$('#selected-credentials').open=true;
+  if(location.hash==='#advisory-work'&&$('#advisory-work'))$('#advisory-work').open=true;
 };
 openCredentials();
 addEventListener('hashchange',openCredentials);
@@ -301,7 +311,7 @@ const choices={
     hash:'consultation',title:'Consultation request',send:'Send request',
     fields:`
      <label class="full">Consultation topic
-      <select name="area"><option>General enquiry</option><option>AI adoption</option><option>Team training</option><option>STEM education</option><option>Career guidance</option><option>Personal branding</option></select>
+      <select name="area"><option>General enquiry</option><option>ArcAcad · Training and workshops</option><option>Adivantix · Career consultation</option><option>Aurelis Advisory · Future security reviews</option><option>Shine Foundry · Brand refresh</option><option>AI adoption</option><option>Team training</option><option>STEM education</option><option>Career guidance</option><option>Personal branding</option></select>
      </label>
      <label class="full">What would you like help with? *
       <textarea name="notes" required rows="4" maxlength="1200" placeholder="What are you trying to decide or achieve?"></textarea>
@@ -541,6 +551,14 @@ if(planner){
 }else{
   const queryKind=()=>kinds.find(k=>'#'+choices[k].hash===location.hash);
   display(queryKind()||'talk');
+  const venture=new URLSearchParams(location.search).get('venture');
+  const index=['arcacad','adivantix','aurelis','shine'].indexOf(venture);
+  if(queryKind()==='consultation' && index>=0){
+    const form=$('#panel-consultation form');
+    form.elements.area.selectedIndex=index+1;
+    refresh(form);
+  }
+  if(queryKind())requestAnimationFrame(()=>host.scrollIntoView({block:'start',behavior:'instant'}));
   all('[data-choose]').forEach(b=>b.addEventListener('click',()=>{
     const kind=b.dataset.choose;
     display(kind);
